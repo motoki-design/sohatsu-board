@@ -145,6 +145,9 @@ header.top .sub{color:var(--muted);font-size:12px;letter-spacing:.02em}
 .dl-pill.soon{background:var(--warnbg);color:var(--warn)}
 .dl-pill.over{background:var(--overbg);color:var(--over)}
 .dl-pill.norm{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.recent .rc{margin-bottom:3px}
+.rcmore summary{cursor:pointer;font-size:10.5px;color:var(--muted);margin-top:4px}
+.rcmore[open] summary{margin-bottom:4px}
 .recent{font-size:11.5px;color:var(--muted);padding-left:6px;border-top:1px dashed var(--line);padding-top:8px;line-height:1.5}
 .card .foot{display:flex;justify-content:space-between;align-items:center;padding-left:6px;margin-top:2px;
   font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -362,6 +365,14 @@ function dueHtml(r){
   }
   return `<div class="deadline">${pill}<span style="font-size:12px">${esc(r.due)}</span></div>`;
 }
+function recentHtml(t){
+  if(!t) return '';
+  const a=String(t).split('／').map(x=>x.trim()).filter(Boolean);
+  const head=a.slice(0,2).map(x=>`<div class="rc">${esc(x)}</div>`).join('');
+  const rest=a.slice(2);
+  const more=rest.length?`<details class="rcmore"><summary>これより前の経緯 ${rest.length}件</summary>${rest.map(x=>`<div class="rc">${esc(x)}</div>`).join('')}</details>`:'';
+  return `<div class="recent">${head}${more}</div>`;
+}
 function esc(s){return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
 function linkHtml(u){ if(!u) return "";
   return /^https?:\/\//.test(u)? `<a href="${esc(u)}" target="_blank">関連リンク ↗</a>`:"" ; }
@@ -400,7 +411,7 @@ function card(r){
     </div>
     ${r.next?`<div class="next"><span class="k">次アクション</span>${esc(r.next)}</div>`:''}
     ${dueHtml(r)}
-    ${r.recent?`<div class="recent">${esc(r.recent)}</div>`:''}
+    ${recentHtml(r.recent)}
     <div class="foot"><span>${r.upd?'更新 '+esc(r.upd):''}</span>${linkHtml(r.link)}</div>
   </div>`;
 }
